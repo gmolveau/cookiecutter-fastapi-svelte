@@ -1,6 +1,6 @@
-.ruff_cache/
-.venv/
-data/
-docs/
+.venv
+.ruff_cache
+__pycache__/
+*.pyc
 .env
-README.md
+data/

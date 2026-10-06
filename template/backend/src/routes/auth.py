@@ -11,6 +11,7 @@ from starlette.responses import JSONResponse
 
 from src.config import get_settings
 from src.dependencies import SessionDep, SessionUserDep
+from src.schemas.users import UserResponse
 from src.services.users import get_effective_role, upsert_user
 
 logger = structlog.get_logger(__name__)
@@ -104,5 +105,5 @@ def logout(request: Request) -> JSONResponse:
 
 
 @router.get("/me")
-def me(user: SessionUserDep):
-    return {"name": user.name, "role": get_effective_role(user)}
+def me(user: SessionUserDep) -> UserResponse:
+    return UserResponse(name=user.name, role=get_effective_role(user))

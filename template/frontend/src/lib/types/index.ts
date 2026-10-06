@@ -1,25 +1,8 @@
-export interface User {
-	id: number;
-	name: string;
-	email: string;
-}
+import type { components } from './schema';
 
-export interface Item {
-	id: number;
-	name: string;
-	description: string;
-	created_at: string;
-}
+export type UserResponse = components['schemas']['UserResponse'];
 
-export interface ApiKey {
-	id: number;
-	name: string;
-	key_prefix: string;
-	created_at: string;
-	expires_at: string | null;
-	last_used_at: string | null;
-}
-
-export interface ApiKeyCreated extends ApiKey {
-	key: string;
-}
+export type ApiKeyResponse = components['schemas']['ApiKeyResponse'];
+export type ApiKeyCreateRequest = components['schemas']['ApiKeyCreateRequest'];
+export type ApiKeyCreateResponse = components['schemas']['ApiKeyCreateResponse'];
+export type ApiKeyListResponse = components['schemas']['ApiKeyListResponse'];

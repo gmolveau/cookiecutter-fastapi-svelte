@@ -6,7 +6,11 @@ FROM base AS dev_base
 
 COPY --from=ghcr.io/casey/just:latest@sha256:60c0e2abbf221ee0a8ea9a5057160a30a4a7f1c1603bd3bf35c8aea01401d357 /just /usr/local/bin/
 
-RUN npm install -g pnpm@latest-11
+RUN npm install -g pnpm@12.9.1
+
+# The frontend package pins pnpm via devEngines; self-management breaks under
+# the native pnpm 12 binaries, so pin the image tool and disable the switcher.
+ENV npm_config_manage_package_manager_versions=false
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
@@ -18,16 +22,3 @@ FROM dev_base AS dev
 RUN --mount=type=cache,id=pnpm,target=/pnpm/store just install-dev
 EXPOSE 5173
 CMD [ "just", "run-dev" ]
-
-FROM dev_base AS build-prod
-ARG APP_VERSION=dev
-ENV APP_VERSION=$APP_VERSION
-RUN --mount=type=cache,id=pnpm,target=/pnpm/store just install-prod && just build
-
-FROM base AS prod
-WORKDIR /app
-COPY --from=build-prod /app/node_modules /app/node_modules
-COPY --from=build-prod /app/build /app/build
-COPY --from=build-prod /app/package.json /app/package.json
-EXPOSE 3000
-CMD [ "node", "-r", "dotenv/config", "build" ]

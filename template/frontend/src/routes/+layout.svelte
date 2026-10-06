@@ -5,10 +5,16 @@
 	import { auth } from '$lib/stores/auth.svelte';
 	import { flash } from '$lib/stores/flash.svelte';
 	import { theme } from '$lib/stores/theme.svelte';
+	import { getLocale } from '$lib/paraglide/runtime';
 	import * as m from '$lib/paraglide/messages';
 	import { onMount } from 'svelte';
 
 	let { children } = $props();
+
+	// The paraglide server middleware no longer runs with the static/SPA setup.
+	$effect(() => {
+		document.documentElement.lang = getLocale();
+	});
 
 	onMount(() => {
 		auth.init();

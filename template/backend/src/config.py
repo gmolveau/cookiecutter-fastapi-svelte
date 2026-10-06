@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str
 
+    # Serve the built frontend with app.frontend(); unset means FastAPI only
+    # exposes the API (dev, where the frontend runs as its own Vite dev server)
+    FRONTEND_DIST: str = "dist"
+
     # Database
     DATABASE_URL: str = "sqlite:///./data/sqlite.db"
 

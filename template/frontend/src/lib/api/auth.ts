@@ -1,15 +1,11 @@
 import { API_URL, apiFetch } from '$lib/api/client';
 
 import { env } from '$env/dynamic/public';
+import type { UserResponse } from '$lib/types';
 
-export const BASE_URL = env.PUBLIC_BASE_URL;
+export const BASE_URL = env.PUBLIC_BASE_URL ?? '';
 
-export interface User {
-	name: string;
-	role: string | null;
-}
-
-export async function getMe(): Promise<User | null> {
+export async function getMe(): Promise<UserResponse | null> {
 	if (!document.cookie.split(';').some((c) => c.trim().startsWith('has_session='))) return null;
 	try {
 		const res = await apiFetch('/auth/me');

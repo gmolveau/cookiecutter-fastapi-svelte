@@ -1,8 +1,9 @@
-import { getMe, logout as apiLogout, type User } from '$lib/api/auth';
+import { getMe, logout as apiLogout } from '$lib/api/auth';
+import type { UserResponse } from '$lib/types';
 
 function createAuthStore() {
 	// undefined = not yet fetched, null = not logged in, User = logged in
-	let user = $state<User | null | undefined>(undefined);
+	let user = $state<UserResponse | null | undefined>(undefined);
 
 	return {
 		get user() {

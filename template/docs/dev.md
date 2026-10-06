@@ -262,7 +262,7 @@ frontend/src/
 │   │   ├── client.ts     # Base fetch wrapper
 │   │   └── items.ts      # Item CRUD API calls
 │   ├── types/
-│   │   └── index.ts      # Shared TypeScript interfaces
+│   │   └── index.ts      # Types re-exported from the generated OpenAPI schema
 │   ├── stores/
 │   │   └── auth.svelte.ts  # Auth store: tri-state undefined/null/User
 │   └── components/
@@ -289,8 +289,8 @@ frontend/src/
 
 ```bash
 cd frontend
-just format    # Prettier
-just checks    # ESLint
+just format        # Prettier
+just checks        # ESLint
 ```
 
 ---
@@ -300,12 +300,13 @@ just checks    # ESLint
 | Directory   | Target                    | What it does                                |
 | ----------- | ------------------------- | ------------------------------------------- |
 | root        | `just install-dev`        | Install backend + frontend dependencies     |
-| root        | `just format`             | Format all code                             |
-| root        | `just dev-up`             | Start full stack via Docker Compose         |
+| root        | `just format`             | Format all code                                |
+| root        | `just generate-types`     | Regenerate frontend types from backend OpenAPI |
+| root        | `just dev-up`             | Start full stack via Docker Compose            |
 | root        | `just run-keycloak`       | Start ephemeral Keycloak container          |
 | `backend/`  | `just run-dev`            | Start API server with hot reload            |
 | `backend/`  | `just migrate`            | Apply pending DB migrations                 |
 | `backend/`  | `just new-migrate name=x` | Generate a new migration from model changes |
 | `backend/`  | `just checks`             | ty + ruff + bandit                          |
 | `frontend/` | `just run-dev`            | Start Vite dev server                       |
-| `frontend/` | `just checks`             | ESLint                                      |
+| `frontend/` | `just checks`             | `vp check`: format, lint, type checks       |

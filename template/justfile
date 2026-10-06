@@ -32,6 +32,16 @@ run-keycloak:
 run-jaeger:
     docker run --rm -p 16686:16686 -p 4318:4318 -e COLLECTOR_OTLP_ENABLED=true jaegertracing/all-in-one:1.76.0
 
+### production image build
+
+build-docker-prod:
+    docker build --pull \
+        --build-context frontend-src=frontend \
+        --target prod \
+        -t [[ project_name ]]/backend:production-test \
+        -f backend/docker/Dockerfile \
+        ./backend
+
 ### docker compose fake prod stack
 
 localprod-up:
@@ -63,6 +73,12 @@ prod-backend-shell:
 
 prod-logs service="":
     docker compose -f compose.prod.yml logs -f {{ service }}
+
+### type generation
+
+generate-types:
+    just backend/dump-openapi ../frontend/src/lib/api/openapi.json
+    cd frontend && pnpm generate-types
 
 ### versioning
 

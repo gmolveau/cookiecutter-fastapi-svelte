@@ -3,9 +3,9 @@
 	import { createApiKey, deleteApiKey, listApiKeys } from '$lib/api/api-keys';
 	import * as m from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
-	import type { ApiKey, ApiKeyCreated } from '$lib/types';
+	import type { ApiKeyResponse, ApiKeyCreateResponse } from '$lib/types';
 
-	let keys = $state<ApiKey[]>([]);
+	let keys = $state<ApiKeyResponse[]>([]);
 	let loading = $state(true);
 	let error = $state<string | null>(null);
 
@@ -15,7 +15,7 @@
 	let creating = $state(false);
 	let createError = $state<string | null>(null);
 
-	let revealedKey = $state<ApiKeyCreated | null>(null);
+	let revealedKey = $state<ApiKeyCreateResponse | null>(null);
 	let copied = $state(false);
 
 	const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
@@ -53,7 +53,7 @@
 		}
 	}
 
-	async function handleRevoke(key: ApiKey) {
+	async function handleRevoke(key: ApiKeyResponse) {
 		if (!confirm(m.api_keys_revoke_confirm({ name: key.name }))) return;
 		try {
 			await deleteApiKey(key.id);
@@ -74,7 +74,7 @@
 		copied = false;
 	}
 
-	function isExpired(key: ApiKey): boolean {
+	function isExpired(key: ApiKeyResponse): boolean {
 		return key.expires_at !== null && new Date(key.expires_at) <= new Date();
 	}
 

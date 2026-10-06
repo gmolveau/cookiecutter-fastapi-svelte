@@ -3,6 +3,8 @@ x-backend-base: &backend-base
   #   dockerfile: ./docker/Dockerfile
   #   context: ./backend
   #   target: prod
+  #   additional_contexts:
+  #     frontend-src: ../frontend
   #   args:
   #     APP_VERSION: localprod
   # image: "[[ project_name ]]/backend:prod"
@@ -13,7 +15,7 @@ x-backend-base: &backend-base
 
 services:
   traefik:
-    image: traefik:v3.6.12
+    image: traefik:v3.7.13
     command:
       - "--api.insecure=true"
       - "--log.level=DEBUG"
@@ -64,35 +66,13 @@ services:
     labels:
       traefik.enable: true
       traefik.docker.network: public-network
-      traefik.http.routers.backend.rule: Host(`app.localhost`) && PathPrefix(`/api`)
+      traefik.http.routers.backend.rule: Host(`app.localhost`)
       traefik.http.routers.backend.service: backend
       traefik.http.services.backend.loadbalancer.server.port: 8000
     networks:
       - public-network
     volumes:
       - app_data:/app/data
-
-  frontend:
-    # build:
-    #   context: ./frontend
-    #   dockerfile: ./docker/Dockerfile
-    #   target: prod
-    #   args:
-    #     APP_VERSION: localprod
-    # image: "[[ project_name ]]/frontend:prod"
-    image: "ghcr.io/[[ github_username ]]/[[ project_name ]]/frontend:${APP_VERSION:?}"
-    labels:
-      traefik.enable: "true"
-      traefik.docker.network: public-network
-      traefik.http.routers.frontend.rule: Host(`app.localhost`)
-      traefik.http.routers.frontend.service: frontend
-      traefik.http.services.frontend.loadbalancer.server.port: 3000
-    networks:
-      - public-network
-    depends_on:
-      backend:
-        condition: service_healthy
-    env_file: ".env"
 
   keycloak:
     image: quay.io/keycloak/keycloak:24.0.0

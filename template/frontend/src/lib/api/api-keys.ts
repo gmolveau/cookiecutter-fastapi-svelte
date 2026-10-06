@@ -1,14 +1,17 @@
 import { apiFetch } from '$lib/api/client';
-import type { ApiKey, ApiKeyCreated } from '$lib/types';
+import type { ApiKeyCreateResponse, ApiKeyListResponse, ApiKeyResponse } from '$lib/types';
 
-export async function listApiKeys(): Promise<ApiKey[]> {
+export async function listApiKeys(): Promise<ApiKeyResponse[]> {
 	const res = await apiFetch('/api-keys');
 	if (!res.ok) throw new Error('Failed to load API keys');
-	const data: { api_keys: ApiKey[] } = await res.json();
+	const data: ApiKeyListResponse = await res.json();
 	return data.api_keys;
 }
 
-export async function createApiKey(name: string, expiresAt: string | null): Promise<ApiKeyCreated> {
+export async function createApiKey(
+	name: string,
+	expiresAt: string | null
+): Promise<ApiKeyCreateResponse> {
 	const res = await apiFetch('/api-keys', {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json' },

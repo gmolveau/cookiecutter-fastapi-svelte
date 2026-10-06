@@ -1,17 +1,18 @@
-"""OpenTelemetry tracing setup."""
+"""OpenTelemetry tracing setup.
+
+HTTP spans, metrics, and OTLP export are handled natively by FastAPI via
+`FastAPI(telemetry=...)` with auto-configuration from `OTEL_*` environment
+variables. Only SQLAlchemy still needs manual instrumentation.
+"""
 
 from collections.abc import MutableMapping
 from typing import Any
 
-from fastapi import FastAPI
 from opentelemetry import trace
-from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
-from opentelemetry.sdk.resources import SERVICE_NAME, Resource
-from opentelemetry.sdk.trace import TracerProvider
-from opentelemetry.sdk.trace.export import BatchSpanProcessor
 from sqlalchemy import Engine
+
+from src.config import Settings
 
 
 def add_otel_context(
@@ -26,20 +27,6 @@ def add_otel_context(
     return event_dict
 
 
-def setup_otel(
-    app: FastAPI,
-    engine: Engine,
-    service_name: str,
-    otlp_endpoint: str,
-) -> None:
-    resource = Resource(attributes={SERVICE_NAME: service_name})
-    provider = TracerProvider(resource=resource)
-    provider.add_span_processor(
-        BatchSpanProcessor(
-            OTLPSpanExporter(endpoint=f"{otlp_endpoint.rstrip('/')}/v1/traces")
-        )
-    )
-    trace.set_tracer_provider(provider)
-
-    FastAPIInstrumentor.instrument_app(app)
-    SQLAlchemyInstrumentor().instrument(engine=engine)
+def setup_otel_if_enabled(settings: Settings, engine: Engine) -> None:
+    if settings.OTEL_ENABLED:
+        SQLAlchemyInstrumentor().instrument(engine=engine)
