@@ -1,14 +1,14 @@
 x-backend-base: &backend-base
-  # build:
-  #   dockerfile: ./docker/Dockerfile
-  #   context: ./backend
-  #   target: prod
-  #   additional_contexts:
-  #     frontend-src: ../frontend
-  #   args:
-  #     APP_VERSION: localprod
-  # image: "[[ project_name ]]/backend:prod"
-  image: "ghcr.io/[[ github_username ]]/[[ project_name ]]/backend:${APP_VERSION:?}"
+  build:
+    dockerfile: ./docker/Dockerfile
+    context: ./backend
+    target: prod
+    additional_contexts:
+      frontend-src: ./frontend
+    args:
+      APP_VERSION: localprod
+  image: "[[ project_name ]]/backend:localprod"
+  # image: "ghcr.io/[[ github_username ]]/[[ project_name ]]/backend:${APP_VERSION:?}"
   env_file: ".env"
   volumes:
     - app_data:/app/data
