@@ -20,12 +20,12 @@ from src.config import get_settings
 from src.database import database_engine
 from src.limiter import limiter
 from src.logging_setup import setup_logging
+from src.oidc import build_oauth_client
 from src.otel_setup import setup_otel_if_enabled
 from src.routes.api_keys import router as api_keys_router
-from src.routes.auth import router as auth_router
+from src.routes.auth import create_auth_router
 from src.routes.health import router as health_router
-from src.storage import active_disk
-from src.storage.local import LocalDisk
+from src.storage import create_storage
 
 logger = structlog.get_logger(__name__)
 
@@ -95,16 +95,12 @@ def create_app() -> FastAPI:
         name="static",
     )
 
-    if isinstance(active_disk, LocalDisk):
-        active_disk.ensure()
-        app.mount(
-            path="/api/files",
-            app=StaticFiles(directory=active_disk.root),
-            name="files",
-        )
+    create_storage(settings).mount(app)
 
     api_router = APIRouter(prefix="/api")
-    api_router.include_router(router=auth_router)
+    api_router.include_router(
+        router=create_auth_router(build_oauth_client(settings), settings)
+    )
     api_router.include_router(router=health_router)
     api_router.include_router(router=api_keys_router)
     app.include_router(api_router)

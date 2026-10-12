@@ -1,8 +1,10 @@
 """Identity resolution — turn presented credentials into an authenticated User.
 
-Decoupled from FastAPI's Request: callers pass the raw credentials they
-extracted (a bearer token and/or a session subject); this module performs the
-lookup and enforces precedence.
+This module is the single home for "who is the caller": bearer-vs-session
+precedence (ADR-0002) and looking a User up by session subject. It is
+deliberately decoupled from FastAPI's ``Request``: callers (the FastAPI
+dependencies, which are the only HTTP adapters) pass the raw credentials
+they extracted and translate ``NotAuthenticated`` into HTTP errors.
 """
 
 from sqlalchemy import select
@@ -14,6 +16,13 @@ from src.services.api_keys import authenticate_api_key
 
 class NotAuthenticated(Exception):
     """Raised when presented credentials do not resolve to a user."""
+
+
+def lookup_user_by_sub(db: Session, sub: str | None) -> User | None:
+    """Look up a User by their OIDC session subject."""
+    if sub is None:
+        return None
+    return db.scalar(select(User).where(User.sub == sub))
 
 
 def resolve_user(
@@ -31,9 +40,7 @@ def resolve_user(
         if user is None:
             raise NotAuthenticated
         return user
-    if session_sub:
-        user = db.scalar(select(User).where(User.sub == session_sub))
-        if user is None:
-            raise NotAuthenticated
-        return user
-    raise NotAuthenticated
+    user = lookup_user_by_sub(db, session_sub)
+    if user is None:
+        raise NotAuthenticated
+    return user

@@ -1,16 +1,17 @@
-"""Unit tests for the pure identity resolver ``resolve_user``.
+"""Unit tests for the identity module's resolver ``resolve_user``.
 
-These drive the not-yet-existing ``src.services.authentication`` module
-(the RED phase): they encode the bearer-vs-session precedence matrix that
-``resolve_user`` must satisfy, decoupled from FastAPI's ``Request``.
+These drive ``src.identity``: they encode the bearer-vs-session precedence
+matrix that ``resolve_user`` must satisfy, decoupled from FastAPI's ``Request``
+(ADR-0002). The FastAPI dependency adapters translate ``NotAuthenticated``
+into 401; that translation is regression-tested in ``test_dependencies.py``.
 """
 
 from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from src.identity import NotAuthenticated, resolve_user
 from src.services.api_keys import create_api_key
-from src.services.authentication import NotAuthenticated, resolve_user
 
 
 def _past_naive_utc() -> datetime:
