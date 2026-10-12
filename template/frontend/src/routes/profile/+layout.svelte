@@ -19,10 +19,8 @@
 				{@const active = page.url.pathname === href}
 				<a
 					{href}
-					class="rounded-md px-3 py-2 text-sm font-medium transition-colors
-						{active
-						? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-500/20 dark:text-indigo-300'
-						: 'text-gray-500 hover:bg-gray-100 hover:text-gray-900 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-100'}"
+					class="rounded-md px-3 py-2 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground
+						{active ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}"
 				>
 					{link.label()}
 				</a>

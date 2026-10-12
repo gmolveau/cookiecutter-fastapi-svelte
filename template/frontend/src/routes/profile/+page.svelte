@@ -3,6 +3,15 @@
 	import { resolve } from '$app/paths';
 	import LanguageSwitcher from '$lib/components/LanguageSwitcher.svelte';
 	import ThemeSwitcher from '$lib/components/ThemeSwitcher.svelte';
+	import { Button } from '$lib/components/ui/button';
+	import {
+		Card,
+		CardContent,
+		CardFooter,
+		CardHeader,
+		CardTitle,
+		CardDescription
+	} from '$lib/components/ui/card';
 	import * as m from '$lib/paraglide/messages';
 	import { auth } from '$lib/stores/auth.svelte';
 
@@ -16,60 +25,55 @@
 </script>
 
 <div class="max-w-sm">
-	<h1 class="mb-6 text-2xl font-semibold text-gray-800 dark:text-gray-100">{m.profile_title()}</h1>
-
-	{#if auth.user}
-		<div
-			class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-700 dark:bg-gray-800"
-		>
-			<dl class="space-y-4">
-				<div>
-					<dt class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
-						{m.profile_name()}
-					</dt>
-					<dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{auth.user.name}</dd>
-				</div>
-				{#if auth.user.role}
+	{#if auth.status === 'user' && auth.user}
+		<Card>
+			<CardHeader>
+				<CardTitle>{m.profile_title()}</CardTitle>
+				<CardDescription>{auth.user.name}</CardDescription>
+			</CardHeader>
+			<CardContent>
+				<dl class="space-y-4">
 					<div>
-						<dt
-							class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400"
-						>
-							{m.profile_role()}
+						<dt class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+							{m.profile_name()}
 						</dt>
-						<dd class="mt-1 text-sm text-gray-900 dark:text-gray-100">{auth.user.role}</dd>
+						<dd class="mt-1 text-sm">{auth.user.name}</dd>
 					</div>
-				{/if}
-				<div>
-					<dt class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
-						{m.profile_language()}
-					</dt>
-					<dd class="mt-1">
-						<LanguageSwitcher />
-					</dd>
-				</div>
-				<div>
-					<dt class="text-xs font-medium tracking-wide text-gray-500 uppercase dark:text-gray-400">
-						{m.profile_theme()}
-					</dt>
-					<dd class="mt-1">
-						<ThemeSwitcher />
-					</dd>
-				</div>
-			</dl>
-
-			<div class="mt-6 border-t border-gray-100 pt-4 dark:border-gray-700">
-				<button
-					onclick={handleLogout}
-					disabled={loggingOut}
-					class="rounded-md bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50"
-				>
+					{#if auth.user.role}
+						<div>
+							<dt class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+								{m.profile_role()}
+							</dt>
+							<dd class="mt-1 text-sm">{auth.user.role}</dd>
+						</div>
+					{/if}
+					<div>
+						<dt class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+							{m.profile_language()}
+						</dt>
+						<dd class="mt-1">
+							<LanguageSwitcher />
+						</dd>
+					</div>
+					<div>
+						<dt class="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+							{m.profile_theme()}
+						</dt>
+						<dd class="mt-1">
+							<ThemeSwitcher />
+						</dd>
+					</div>
+				</dl>
+			</CardContent>
+			<CardFooter>
+				<Button variant="destructive" onclick={handleLogout} disabled={loggingOut}>
 					{loggingOut ? m.profile_logging_out() : m.profile_logout()}
-				</button>
-			</div>
-		</div>
-	{:else if auth.user === null}
-		<p class="text-sm text-gray-500 dark:text-gray-400">{m.profile_not_logged_in()}</p>
+				</Button>
+			</CardFooter>
+		</Card>
+	{:else if auth.status === 'anon'}
+		<p class="text-sm text-muted-foreground">{m.profile_not_logged_in()}</p>
 	{:else}
-		<p class="text-sm text-gray-400 dark:text-gray-500">{m.common_loading()}</p>
+		<p class="text-sm text-muted-foreground">{m.common_loading()}</p>
 	{/if}
 </div>

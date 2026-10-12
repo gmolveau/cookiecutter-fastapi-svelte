@@ -1,17 +1,16 @@
 <script lang="ts">
 	import * as m from '$lib/paraglide/messages';
 	import { loginUrl } from '$lib/api/auth';
+	import { Button } from '$lib/components/ui/button';
+
+	const glyph = 'h-8 w-8 text-primary';
 </script>
 
 <div class="text-center">
-	<div class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-yellow-100">
-		<svg
-			class="h-8 w-8 text-yellow-600"
-			fill="none"
-			viewBox="0 0 24 24"
-			stroke-width="1.5"
-			stroke="currentColor"
-		>
+	<div
+		class="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-muted text-muted-foreground"
+	>
+		<svg class={glyph} fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
 			<path
 				stroke-linecap="round"
 				stroke-linejoin="round"
@@ -20,19 +19,14 @@
 		</svg>
 	</div>
 
-	<h1 class="text-2xl font-bold text-gray-900">{m.email_not_verified_title()}</h1>
-	<p class="mt-3 text-gray-500">
+	<h1 class="text-2xl font-bold text-foreground">{m.email_not_verified_title()}</h1>
+	<p class="mt-3 text-muted-foreground">
 		{m.email_not_verified_body()}
 	</p>
 
 	<div class="mt-8">
 		<!-- eslint-disable svelte/no-navigation-without-resolve -->
-		<a
-			href={loginUrl('/')}
-			class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-		>
-			{m.email_not_verified_login()}
-		</a>
+		<Button href={loginUrl('/')}>{m.email_not_verified_login()}</Button>
 		<!-- eslint-enable svelte/no-navigation-without-resolve -->
 	</div>
 </div>

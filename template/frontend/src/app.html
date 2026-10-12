@@ -4,8 +4,16 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<script>
-			if (localStorage.getItem('theme') === 'dark') {
-				document.documentElement.classList.add('dark');
+			try {
+				const mode = localStorage.getItem('mode-watcher-mode') ?? 'system';
+				const dark =
+					mode === 'dark' ||
+					(mode !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+				if (dark) {
+					document.documentElement.classList.add('dark');
+				}
+			} catch {
+				// storage unavailable (private mode); fall back to light
 			}
 		</script>
 		%sveltekit.head%

@@ -4,10 +4,29 @@
 	import * as m from '$lib/paraglide/messages';
 	import { getLocale } from '$lib/paraglide/runtime';
 	import type { ApiKeyResponse, ApiKeyCreateResponse } from '$lib/types';
+	import { Button } from '$lib/components/ui/button';
+	import { Input } from '$lib/components/ui/input';
+	import { Label } from '$lib/components/ui/label';
+	import { Dialog, DialogContent, DialogDescription, DialogTitle } from '$lib/components/ui/dialog';
+	import {
+		AlertDialog,
+		AlertDialogAction,
+		AlertDialogCancel,
+		AlertDialogContent,
+		AlertDialogTitle
+	} from '$lib/components/ui/alert-dialog';
+	import {
+		Table,
+		TableBody,
+		TableCell,
+		TableHead,
+		TableHeader,
+		TableRow
+	} from '$lib/components/ui/table';
+	import { toast } from 'svelte-sonner';
 
 	let keys = $state<ApiKeyResponse[]>([]);
 	let loading = $state(true);
-	let error = $state<string | null>(null);
 
 	let showCreateForm = $state(false);
 	let newKeyName = $state('');
@@ -18,6 +37,9 @@
 	let revealedKey = $state<ApiKeyCreateResponse | null>(null);
 	let copied = $state(false);
 
+	let keyToRevoke = $state<ApiKeyResponse | null>(null);
+	let revoking = $state(false);
+
 	const ONE_YEAR_MS = 365 * 24 * 60 * 60 * 1000;
 	const maxExpiryDate = new Date(Date.now() + ONE_YEAR_MS).toISOString().slice(0, 10);
 
@@ -25,11 +47,10 @@
 
 	async function loadKeys() {
 		loading = true;
-		error = null;
 		try {
 			keys = await listApiKeys();
 		} catch {
-			error = m.api_keys_load_error();
+			toast.error(m.api_keys_load_error());
 		} finally {
 			loading = false;
 		}
@@ -53,13 +74,17 @@
 		}
 	}
 
-	async function handleRevoke(key: ApiKeyResponse) {
-		if (!confirm(m.api_keys_revoke_confirm({ name: key.name }))) return;
+	async function handleRevoke() {
+		if (!keyToRevoke) return;
+		revoking = true;
 		try {
-			await deleteApiKey(key.id);
+			await deleteApiKey(keyToRevoke.id);
+			keyToRevoke = null;
 			await loadKeys();
 		} catch {
-			error = m.api_keys_revoke_error();
+			toast.error(m.api_keys_revoke_error());
+		} finally {
+			revoking = false;
 		}
 	}
 
@@ -67,6 +92,7 @@
 		if (!revealedKey) return;
 		await navigator.clipboard.writeText(revealedKey.key);
 		copied = true;
+		toast.success(m.api_keys_copied());
 	}
 
 	function closeReveal() {
@@ -86,104 +112,47 @@
 
 <div>
 	<div class="mb-6 flex items-center justify-between">
-		<h1 class="text-2xl font-semibold text-gray-800">{m.profile_nav_api_keys()}</h1>
-		<button
-			onclick={() => (showCreateForm = !showCreateForm)}
-			class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-		>
-			{m.api_keys_new()}
-		</button>
+		<h1 class="text-2xl font-semibold">{m.profile_nav_api_keys()}</h1>
+		<Button onclick={() => (showCreateForm = true)}>{m.api_keys_new()}</Button>
 	</div>
 
-	<p class="mb-6 text-sm text-gray-500">
+	<p class="mb-6 text-sm text-muted-foreground">
 		{m.api_keys_description()}
 	</p>
 
-	{#if showCreateForm}
-		<form
-			onsubmit={handleCreate}
-			class="mb-6 rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
-		>
-			<div class="mb-4">
-				<label for="key-name" class="mb-1 block text-sm font-medium text-gray-700"
-					>{m.api_keys_name_label()}</label
-				>
-				<input
-					id="key-name"
-					type="text"
-					required
-					maxlength="255"
-					bind:value={newKeyName}
-					placeholder={m.api_keys_name_placeholder()}
-					class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none"
-				/>
-			</div>
-			<div class="mb-4">
-				<label for="key-expiry" class="mb-1 block text-sm font-medium text-gray-700">
-					{m.api_keys_expiry_label()}
-				</label>
-				<input
-					id="key-expiry"
-					type="date"
-					bind:value={newKeyExpiresAt}
-					max={maxExpiryDate}
-					class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:border-indigo-500 focus:ring-indigo-500 focus:outline-none"
-				/>
-				<p class="mt-1 text-xs text-gray-400">{m.api_keys_expiry_hint()}</p>
-			</div>
-			{#if createError}
-				<p class="mb-4 text-sm text-red-600">{createError}</p>
-			{/if}
-			<div class="flex gap-2">
-				<button
-					type="submit"
-					disabled={creating}
-					class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700 disabled:opacity-50"
-				>
-					{creating ? m.api_keys_creating() : m.api_keys_create()}
-				</button>
-				<button
-					type="button"
-					onclick={() => (showCreateForm = false)}
-					class="rounded-md border border-gray-300 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-				>
-					{m.api_keys_cancel()}
-				</button>
-			</div>
-		</form>
-	{/if}
-
 	{#if loading}
-		<p class="text-sm text-gray-400">{m.common_loading()}</p>
-	{:else if error}
-		<p class="text-sm text-red-600">{error}</p>
+		<p class="text-sm text-muted-foreground">{m.common_loading()}</p>
 	{:else if keys.length === 0}
-		<p class="text-sm text-gray-500">{m.api_keys_empty()}</p>
+		<p class="text-sm text-muted-foreground">{m.api_keys_empty()}</p>
 	{:else}
-		<div class="overflow-x-auto rounded-lg border border-gray-200 bg-white shadow-sm">
-			<table class="w-full text-left text-sm">
-				<thead class="border-b border-gray-200 text-xs tracking-wide text-gray-500 uppercase">
-					<tr>
-						<th class="px-4 py-3 font-medium">{m.api_keys_table_name()}</th>
-						<th class="px-4 py-3 font-medium">{m.api_keys_table_key()}</th>
-						<th class="px-4 py-3 font-medium">{m.api_keys_table_created()}</th>
-						<th class="px-4 py-3 font-medium">{m.api_keys_table_expires()}</th>
-						<th class="px-4 py-3 font-medium">{m.api_keys_table_last_used()}</th>
-						<th class="px-4 py-3"><span class="sr-only">{m.api_keys_table_actions()}</span></th>
-					</tr>
-				</thead>
-				<tbody class="divide-y divide-gray-100">
+		<div class="rounded-lg border">
+			<Table>
+				<TableHeader>
+					<TableRow>
+						<TableHead>{m.api_keys_table_name()}</TableHead>
+						<TableHead>{m.api_keys_table_key()}</TableHead>
+						<TableHead>{m.api_keys_table_created()}</TableHead>
+						<TableHead>{m.api_keys_table_expires()}</TableHead>
+						<TableHead>{m.api_keys_table_last_used()}</TableHead>
+						<TableHead class="text-right">
+							<span class="sr-only">{m.api_keys_table_actions()}</span>
+						</TableHead>
+					</TableRow>
+				</TableHeader>
+				<TableBody>
 					{#each keys as key (key.id)}
-						<tr>
-							<td class="px-4 py-3 text-gray-900">{key.name}</td>
-							<td class="px-4 py-3 font-mono text-xs text-gray-500">••••••••••••••••••••</td>
-							<td class="px-4 py-3 text-gray-500">{formatDate(key.created_at)}</td>
-							<td class="px-4 py-3 text-gray-500">
+						<TableRow>
+							<TableCell class="font-medium">{key.name}</TableCell>
+							<TableCell class="font-mono text-xs text-muted-foreground"
+								>••••••••••••••••••••</TableCell
+							>
+							<TableCell class="text-muted-foreground">{formatDate(key.created_at)}</TableCell>
+							<TableCell class="text-muted-foreground">
 								{#if key.expires_at}
 									{formatDate(key.expires_at)}
 									{#if isExpired(key)}
 										<span
-											class="ml-1 rounded bg-red-100 px-1.5 py-0.5 text-xs font-medium text-red-700"
+											class="ml-1 rounded bg-destructive/10 px-1.5 py-0.5 text-xs font-medium text-destructive"
 										>
 											{m.api_keys_table_expired()}
 										</span>
@@ -191,50 +160,98 @@
 								{:else}
 									{m.api_keys_no_expiry()}
 								{/if}
-							</td>
-							<td class="px-4 py-3 text-gray-500">{formatDate(key.last_used_at)}</td>
-							<td class="px-4 py-3 text-right">
-								<button
-									onclick={() => handleRevoke(key)}
-									class="text-sm font-medium text-red-600 hover:text-red-700"
+							</TableCell>
+							<TableCell class="text-muted-foreground">{formatDate(key.last_used_at)}</TableCell>
+							<TableCell class="text-right">
+								<Button
+									variant="ghost"
+									size="sm"
+									class="text-destructive hover:text-destructive"
+									onclick={() => (keyToRevoke = key)}
 								>
 									{m.api_keys_revoke()}
-								</button>
-							</td>
-						</tr>
+								</Button>
+							</TableCell>
+						</TableRow>
 					{/each}
-				</tbody>
-			</table>
+				</TableBody>
+			</Table>
 		</div>
 	{/if}
 </div>
 
+<Dialog bind:open={showCreateForm}>
+	<DialogContent>
+		<DialogTitle>{m.api_keys_new()}</DialogTitle>
+		<DialogDescription>{m.api_keys_description()}</DialogDescription>
+		<form onsubmit={handleCreate}>
+			<div class="mb-4">
+				<Label for="key-name" class="mb-1">{m.api_keys_name_label()}</Label>
+				<Input
+					id="key-name"
+					type="text"
+					required
+					maxlength={255}
+					bind:value={newKeyName}
+					placeholder={m.api_keys_name_placeholder()}
+				/>
+			</div>
+			<div class="mb-4">
+				<Label for="key-expiry" class="mb-1">{m.api_keys_expiry_label()}</Label>
+				<Input id="key-expiry" type="date" bind:value={newKeyExpiresAt} max={maxExpiryDate} />
+				<p class="mt-1 text-xs text-muted-foreground">{m.api_keys_expiry_hint()}</p>
+			</div>
+			{#if createError}
+				<p class="mb-4 text-sm text-destructive">{createError}</p>
+			{/if}
+			<div class="flex justify-end gap-2">
+				<Button type="button" variant="outline" onclick={() => (showCreateForm = false)}>
+					{m.api_keys_cancel()}
+				</Button>
+				<Button type="submit" disabled={creating}>
+					{creating ? m.api_keys_creating() : m.api_keys_create()}
+				</Button>
+			</div>
+		</form>
+	</DialogContent>
+</Dialog>
+
+<AlertDialog open={keyToRevoke !== null} onOpenChange={(open) => !open && (keyToRevoke = null)}>
+	<AlertDialogContent>
+		<AlertDialogTitle>
+			{keyToRevoke
+				? m.api_keys_revoke_confirm({ name: keyToRevoke.name })
+				: m.api_keys_revoke_confirm({ name: '' })}
+		</AlertDialogTitle>
+		<div class="flex justify-end gap-2">
+			<AlertDialogCancel disabled={revoking}>{m.api_keys_cancel()}</AlertDialogCancel>
+			<AlertDialogAction
+				disabled={revoking}
+				class="bg-destructive text-white hover:bg-destructive/80"
+				onclick={handleRevoke}
+			>
+				{m.api_keys_revoke()}
+			</AlertDialogAction>
+		</div>
+	</AlertDialogContent>
+</AlertDialog>
+
 {#if revealedKey}
-	<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
-		<div class="w-full max-w-lg rounded-lg bg-white p-6 shadow-xl">
-			<h2 class="mb-2 text-lg font-semibold text-gray-800">{m.api_keys_reveal_title()}</h2>
-			<p class="mb-4 text-sm text-gray-600">
-				{m.api_keys_reveal_description()}
-			</p>
+	<Dialog open={true} onOpenChange={(open) => !open && closeReveal()}>
+		<DialogContent>
+			<DialogTitle>{m.api_keys_reveal_title()}</DialogTitle>
+			<DialogDescription>{m.api_keys_reveal_description()}</DialogDescription>
 			<div class="mb-4 flex items-center gap-2">
-				<code class="flex-1 overflow-x-auto rounded-md bg-gray-100 px-3 py-2 text-sm break-all">
+				<code class="flex-1 overflow-x-auto rounded-md bg-muted px-3 py-2 text-sm break-all">
 					{revealedKey.key}
 				</code>
-				<button
-					onclick={copyKey}
-					class="shrink-0 rounded-md border border-gray-300 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
-				>
+				<Button type="button" variant="outline" onclick={copyKey} class="shrink-0">
 					{copied ? m.api_keys_copied() : m.api_keys_copy()}
-				</button>
+				</Button>
 			</div>
 			<div class="flex justify-end">
-				<button
-					onclick={closeReveal}
-					class="rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-				>
-					{m.api_keys_close()}
-				</button>
+				<Button onclick={closeReveal}>{m.api_keys_close()}</Button>
 			</div>
-		</div>
-	</div>
+		</DialogContent>
+	</Dialog>
 {/if}
