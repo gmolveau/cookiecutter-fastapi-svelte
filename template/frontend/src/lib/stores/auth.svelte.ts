@@ -12,12 +12,15 @@ export interface AuthStoreDeps {
 /**
  * One source of login truth. Components read `status` (`'loading'`, `'anon'`,
  * `'user'`) instead of hand-rolling `undefined`/`null` tri-state logic.
- * `has_session` peeking lives inside the probe; stale sessions recover via
- * `notifyUnauthorized()` (called by the 401 interceptor in `client.ts`).
+ * Probes once per boot; after `notifyUnauthorized()` / `logout()`, a new
+ * `init()` re-probes (e.g. a promoted role shows at next boot). Stale sessions recover via `notifyUnauthorized()`
+ * (called by the 401 interceptor in `client.ts`).
  */
 export function createAuthStore({ probe = getMe }: AuthStoreDeps = {}) {
 	let status = $state<AuthStatus>('loading');
 	let user: UserResponse | null = $state(null);
+	let needsProbe = $state(true);
+	let probePromise: Promise<void> | null = null;
 
 	return {
 		get status(): AuthStatus {
@@ -27,18 +30,31 @@ export function createAuthStore({ probe = getMe }: AuthStoreDeps = {}) {
 			return user;
 		},
 		async init() {
-			if (status !== 'loading') return;
-			user = await probe();
-			status = user ? 'user' : 'anon';
+			if (!needsProbe) return;
+			probePromise ??= (async () => {
+				user = await probe();
+				status = user ? 'user' : 'anon';
+				needsProbe = false;
+			})()
+				.catch(() => {
+					user = null;
+					status = 'anon';
+				})
+				.finally(() => {
+					probePromise = null;
+				});
+			await probePromise;
 		},
 		notifyUnauthorized() {
 			user = null;
 			status = 'anon';
+			needsProbe = true;
 		},
 		async logout() {
 			await apiLogout();
 			user = null;
 			status = 'anon';
+			needsProbe = true;
 		}
 	};
 }

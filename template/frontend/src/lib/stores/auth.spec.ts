@@ -46,6 +46,22 @@ describe('createAuthStore', () => {
 		expect(probe).toHaveBeenCalledOnce();
 	});
 
+	it('init re-probes after notifyUnauthorized', async () => {
+		const probe = vi
+			.fn()
+			.mockResolvedValueOnce(aUser)
+			.mockResolvedValueOnce({ name: 'Bob', role: 'admin' } as UserResponse);
+		const auth = createAuthStore({ probe });
+		await auth.init();
+
+		auth.notifyUnauthorized();
+		await auth.init();
+
+		expect(probe).toHaveBeenCalledTimes(2);
+		expect(auth.status).toBe('user');
+		expect(auth.user?.name).toBe('Bob');
+	});
+
 	it('notifyUnauthorized moves any state to anon', async () => {
 		const auth = createAuthStore({ probe: vi.fn().mockResolvedValue(aUser) });
 		await auth.init();

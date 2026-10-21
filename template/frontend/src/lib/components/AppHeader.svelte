@@ -8,6 +8,7 @@
 
 	const adminHref = resolve('/admin' as Parameters<typeof resolve>[0]);
 	const adminActive = $derived(page.url.pathname === adminHref);
+	const isAdmin = $derived(auth.user?.role === 'admin' || auth.user?.role === 'superadmin');
 </script>
 
 <header class="border-b bg-card">
@@ -18,13 +19,15 @@
 		</div>
 
 		<nav class="flex items-center justify-center gap-1">
-			<a
-				href={adminHref}
-				class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground
-					{adminActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}"
-			>
-				{m.nav_admin()}
-			</a>
+			{#if isAdmin}
+				<a
+					href={adminHref}
+					class="rounded-md px-3 py-1.5 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground
+						{adminActive ? 'bg-accent text-accent-foreground' : 'text-muted-foreground'}"
+				>
+					{m.nav_admin()}
+				</a>
+			{/if}
 		</nav>
 
 		<div class="flex items-center justify-end gap-4">

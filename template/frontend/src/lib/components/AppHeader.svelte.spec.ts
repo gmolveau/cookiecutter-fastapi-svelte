@@ -1,5 +1,5 @@
 import { page } from 'vite-plus/test/browser';
-import { describe, expect, it, vi } from 'vite-plus/test';
+import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 import { render } from 'vitest-browser-svelte';
 import AppHeader from '$lib/components/AppHeader.svelte';
 import { auth } from '$lib/stores/auth.svelte';
@@ -13,12 +13,57 @@ vi.mock('$lib/api/auth', () => ({
 	logout: vi.fn()
 }));
 
-const aUser: UserResponse = { name: 'Alice', role: null } as UserResponse;
+/** Fresh session per test: the singleton only re-probes after a reset. */
+async function bootstrapUser(role: string | null) {
+	auth.notifyUnauthorized();
+	vi.mocked(getMe).mockResolvedValue({ name: 'Alice', role } as UserResponse);
+	await auth.init();
+	expect(auth.status).toBe('user');
+}
+
+describe('AppHeader admin link visibility', () => {
+	beforeEach(() => {
+		auth.notifyUnauthorized();
+	});
+
+	it('shows the admin link for an admin user', async () => {
+		await bootstrapUser('admin');
+
+		await render(AppHeader);
+
+		const link = page.getByRole('link', { name: /admin/i });
+		await expect.element(link).toBeInTheDocument();
+	});
+
+	it('shows the admin link for a superadmin', async () => {
+		await bootstrapUser('superadmin');
+
+		await render(AppHeader);
+
+		const link = page.getByRole('link', { name: /admin/i });
+		await expect.element(link).toBeInTheDocument();
+	});
+
+	it('hides the admin link for a non-admin user', async () => {
+		await bootstrapUser(null);
+
+		await render(AppHeader);
+
+		const link = page.getByRole('link', { name: /admin/i });
+		await expect.element(link).not.toBeInTheDocument();
+	});
+
+	it('hides the admin link when anon', async () => {
+		await render(AppHeader);
+
+		const link = page.getByRole('link', { name: /admin/i });
+		await expect.element(link).not.toBeInTheDocument();
+	});
+});
 
 describe('AppHeader login-state branches', () => {
 	it('shows the user name when status is user', async () => {
-		vi.mocked(getMe).mockResolvedValue(aUser);
-		await auth.init();
+		await bootstrapUser(null);
 
 		await render(AppHeader);
 
