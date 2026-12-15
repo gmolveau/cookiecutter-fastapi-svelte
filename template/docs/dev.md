@@ -309,4 +309,4 @@ just checks        # ESLint
 | `backend/`  | `just new-migrate name=x` | Generate a new migration from model changes |
 | `backend/`  | `just checks`             | ty + ruff + bandit                          |
 | `frontend/` | `just run-dev`            | Start Vite dev server                       |
-| `frontend/` | `just checks`             | `vp check`: format, lint, type checks       |
+| `frontend/` | `just checks`             | oxfmt + oxlint + svelte-check               |

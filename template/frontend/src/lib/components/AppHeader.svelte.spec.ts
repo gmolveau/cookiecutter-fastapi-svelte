@@ -1,5 +1,5 @@
-import { page } from 'vite-plus/test/browser';
-import { beforeEach, describe, expect, it, vi } from 'vite-plus/test';
+import { page } from 'vitest/browser';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render } from 'vitest-browser-svelte';
 import AppHeader from '$lib/components/AppHeader.svelte';
 import { auth } from '$lib/stores/auth.svelte';

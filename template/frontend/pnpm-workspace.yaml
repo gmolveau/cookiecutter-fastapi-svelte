@@ -3,17 +3,9 @@ allowBuilds:
 onlyBuiltDependencies:
   - esbuild
 catalog:
-  vite: npm:@voidzero-dev/vite-plus-core@1.0.0
-  vitest: 5.0.1
-  vite-plus: 1.0.0
+  '@vitest/browser': 5.0.1
   '@vitest/browser-playwright': 5.0.1
-overrides:
-  vite@*: 'catalog:'
-  vitest@*: 'catalog:'
-peerDependencyRules:
-  allowAny:
-    - vite
-    - vitest
-  allowedVersions:
-    vite: '*'
-    vitest: '*'
+  vite: ^8.4.4
+  vitest: 5.0.1
+minimumReleaseAgeExclude:
+  - vite@8.4.4
