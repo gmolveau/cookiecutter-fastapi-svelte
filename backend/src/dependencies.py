@@ -20,9 +20,7 @@ DiskDep = Annotated[StorageDisk, Depends(get_disk)]
 ADMIN_ROLES = {"admin", "superadmin"}
 
 
-def get_current_user_from_session(
-    request: Request, db: Session = Depends(get_db)
-) -> User:
+def get_current_user_from_session(request: Request, db: SessionDep) -> User:
     """Return the logged-in User ORM object, or raise 401 if not authenticated."""
     session_user = request.session.get("user")
     session_sub = session_user.get("sub") if session_user else None
@@ -37,7 +35,7 @@ def get_current_user_from_session(
 SessionUserDep = Annotated[User, Depends(get_current_user_from_session)]
 
 
-def get_current_user(request: Request, db: Session = Depends(get_db)) -> User:
+def get_current_user(request: Request, db: SessionDep) -> User:
     """Return the User from an API key Bearer token, or fall back to the session.
 
     Raise 401 if neither yields an authenticated user.
@@ -63,4 +61,4 @@ def require_admin(user: CurrentUserDep) -> None:
         raise HTTPException(status_code=403, detail="Admin role required")
 
 
-AdminDep = Depends(require_admin)
+AdminDep = Annotated[None, Depends(require_admin)]

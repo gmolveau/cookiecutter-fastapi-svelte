@@ -17,7 +17,7 @@ class ApiKeyResponse(BaseModel):
 
 
 class ApiKeyCreateRequest(BaseModel):
-    name: str = Field(..., min_length=1, max_length=255)
+    name: str = Field(min_length=1, max_length=255)
     expires_at: datetime | None = None
 
 

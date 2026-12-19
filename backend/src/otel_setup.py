@@ -3,10 +3,8 @@
 from collections.abc import MutableMapping
 from typing import Any
 
-from fastapi import FastAPI
 from opentelemetry import trace
 from opentelemetry.exporter.otlp.proto.http.trace_exporter import OTLPSpanExporter
-from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
 from opentelemetry.sdk.resources import SERVICE_NAME, Resource
 from opentelemetry.sdk.trace import TracerProvider
@@ -27,7 +25,6 @@ def add_otel_context(
 
 
 def setup_otel(
-    app: FastAPI,
     engine: Engine,
     service_name: str,
     otlp_endpoint: str,
@@ -41,5 +38,4 @@ def setup_otel(
     )
     trace.set_tracer_provider(provider)
 
-    FastAPIInstrumentor.instrument_app(app)
     SQLAlchemyInstrumentor().instrument(engine=engine)

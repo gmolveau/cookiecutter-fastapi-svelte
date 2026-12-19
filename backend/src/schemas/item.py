@@ -15,12 +15,12 @@ class ItemResponse(BaseModel):
 
 
 class ItemCreateRequest(BaseModel):
-    name: str = Field(..., min_length=1)
+    name: str = Field(min_length=1)
     description: str = ""
 
 
 class ItemUpdateRequest(BaseModel):
-    name: str = Field(..., min_length=1)
+    name: str = Field(min_length=1)
     description: str = ""
 
 

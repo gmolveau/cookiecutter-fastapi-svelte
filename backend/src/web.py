@@ -86,7 +86,6 @@ def create_app() -> FastAPI:
 
     if settings.OTEL_ENABLED:
         setup_otel(
-            app,
             database_engine,
             service_name=settings.OTEL_SERVICE_NAME,
             otlp_endpoint=settings.OTEL_EXPORTER_OTLP_ENDPOINT,

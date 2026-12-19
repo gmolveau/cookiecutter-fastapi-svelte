@@ -82,7 +82,7 @@ Open 3 terminals.
 ```bash
 cd backend
 just migrate       # apply pending DB migrations (first run + after pulling changes)
-just run-dev       # uvicorn with --reload
+just run-dev       # FastAPI CLI with --reload
 ```
 
 **Frontend** (port 5173)
