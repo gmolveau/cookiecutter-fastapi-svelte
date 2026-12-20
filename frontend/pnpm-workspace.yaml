@@ -2,3 +2,10 @@ allowBuilds:
   esbuild: true
 onlyBuiltDependencies:
   - esbuild
+catalog:
+  '@vitest/browser': 5.0.1
+  '@vitest/browser-playwright': 5.0.1
+  vite: ^8.4.4
+  vitest: 5.0.1
+minimumReleaseAgeExclude:
+  - vite@8.4.4
