@@ -19,8 +19,8 @@ install-prod:
 install-dev:
     pnpm install --frozen-lockfile
 
-upgrade:
-    pnpm update --loglevel verbose
+upgrade verbose="debug":
+    pnpm update --loglevel {{ verbose }}
 
 run-dev:
     pnpm run dev --host
@@ -36,6 +36,12 @@ format:
     pnpm run format
 
 checks: lint
+
+build-docker-dev:
+    docker build --pull \
+        --target dev \
+        -t myapp/frontend:dev-test \
+        -f docker/Dockerfile .
 
 clean:
     rm -rf node_modules
