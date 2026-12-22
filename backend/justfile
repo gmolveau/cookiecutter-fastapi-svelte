@@ -17,10 +17,16 @@ create-volumes:
     mkdir -p data
 
 run-dev:
-    uv run fastapi dev --host 0.0.0.0 --port 8000
+    uv run uvicorn src.web:app --reload --host 0.0.0.0 --port=8000
 
 run-prod:
-    uv run fastapi run --host 0.0.0.0 --port 8000 --workers $(python3 -c "import os; print(os.cpu_count() * 2 + 1)")
+    uv run uvicorn src.web:app --host 0.0.0.0 --port=8000 --workers $(python3 -c "import os; print(os.cpu_count() * 2 + 1)")
+
+build-docker-dev:
+    docker build --pull \
+        --target dev \
+        -t MyApp/backend:dev-test \
+        -f docker/Dockerfile .
 
 new-migrate name:
     uv run alembic -c src/migrations/alembic.ini revision --autogenerate -m {{ name }}
@@ -52,6 +58,9 @@ alembic-check:
     uv run alembic -c src/migrations/alembic.ini check
 
 checks: ty ruff-check bandit
+
+dump-openapi out:
+    uv run python -c "import json, sys; from src.web import app; json.dump(app.openapi(), sys.stdout, indent=2)" > {{ out }}
 
 format: ruff
 

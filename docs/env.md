@@ -5,8 +5,11 @@
 Configured via a `.env` file at `frontend/`.
 Variables must be prefixed with `PUBLIC_` to be exposed to the browser (SvelteKit convention).
 
-- `PUBLIC_API_URL` — Base URL of the backend API. Used to build all API and image URLs. *(default: `http://localhost:8000`)*
-- `PUBLIC_BASE_URL` — Public URL of the frontend. Used to build the post-login redirect. *(default: `http://localhost:5173`)*
+- `PUBLIC_API_URL` — Base URL of the backend API. Used to build all API and image URLs. *(default: `/api`)*
+
+No variable is required for the Docker Compose setups: the frontend and the API
+are served from the same origin, so the `/api` default applies. Set it only when
+running the API on a different origin (e.g. dev without Docker: `http://localhost:8000/api`).
 
 ---
 
