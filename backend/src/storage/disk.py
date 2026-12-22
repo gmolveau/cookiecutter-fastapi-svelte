@@ -3,6 +3,8 @@
 from abc import ABC, abstractmethod
 from typing import BinaryIO
 
+from fastapi import FastAPI
+
 
 class StorageDisk(ABC):
     @abstractmethod
@@ -20,3 +22,7 @@ class StorageDisk(ABC):
     @abstractmethod
     def ensure(self) -> None:
         """Initialise the storage backend (create dirs, validate bucket, etc.)."""
+
+    def mount(self, app: FastAPI) -> None:
+        """Self-serve if the backend can (static file mount), else no-op."""
+        return
