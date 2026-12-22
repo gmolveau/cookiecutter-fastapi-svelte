@@ -9,7 +9,7 @@ dependencies = [
     "authlib>=1.6.9",
     "boto3>=1.42.55",
     "click>=8.3.1",
-    "fastapi[standard]>=0.129.0",
+    "fastapi[standard]>=0.138.0",
     "itsdangerous>=2.2.0",
     "opentelemetry-exporter-otlp-proto-http>=1.40.0",
     "opentelemetry-instrumentation-sqlalchemy>=0.61b0",
@@ -27,9 +27,6 @@ dev = [
     "ruff>=0.15.1",
     "ty>=0.0.17",
 ]
-
-[tool.fastapi]
-entrypoint = "src.web:app"
 
 [tool.ruff]
 lint.select = [

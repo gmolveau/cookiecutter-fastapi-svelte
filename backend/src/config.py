@@ -31,6 +31,10 @@ class Settings(BaseSettings):
     # Logging
     LOG_LEVEL: str
 
+    # Serve the built frontend with app.frontend(); unset means FastAPI only
+    # exposes the API (dev, where the frontend runs as its own Vite dev server)
+    FRONTEND_DIST: str = "dist"
+
     # Database
     DATABASE_URL: str = "sqlite:///./data/sqlite.db"
 
@@ -80,7 +84,7 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     try:
-        return Settings()  # ty:ignore[missing-argument]
+        return Settings()
     except ValidationError as e:
         missing = [err["loc"][0] for err in e.errors() if err["type"] == "missing"]
         if missing:

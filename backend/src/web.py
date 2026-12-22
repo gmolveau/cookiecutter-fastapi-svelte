@@ -20,12 +20,12 @@ from src.config import get_settings
 from src.database import database_engine
 from src.limiter import limiter
 from src.logging_setup import setup_logging
-from src.otel_setup import setup_otel
+from src.oidc import build_oauth_client
+from src.otel_setup import setup_otel_if_enabled
 from src.routes.api_keys import router as api_keys_router
-from src.routes.auth import router as auth_router
+from src.routes.auth import create_auth_router
 from src.routes.health import router as health_router
-from src.storage import active_disk
-from src.storage.local import LocalDisk
+from src.storage import create_storage
 
 logger = structlog.get_logger(__name__)
 
@@ -50,8 +50,13 @@ async def lifespan(app: FastAPI):
 def create_app() -> FastAPI:
     settings = get_settings()
     setup_logging(dev=settings.APP_ENV == "dev", log_level=settings.LOG_LEVEL)
+    setup_otel_if_enabled(settings, database_engine)
 
-    app: FastAPI = FastAPI(title="MyApp API", lifespan=lifespan)
+    app: FastAPI = FastAPI(
+        title="MyApp API",
+        lifespan=lifespan,
+        telemetry={"auto_configure": settings.OTEL_ENABLED},
+    )
 
     app.add_middleware(RequestContextMiddleware)
 
@@ -84,32 +89,23 @@ def create_app() -> FastAPI:
         allow_headers=["*"],
     )
 
-    if settings.OTEL_ENABLED:
-        setup_otel(
-            database_engine,
-            service_name=settings.OTEL_SERVICE_NAME,
-            otlp_endpoint=settings.OTEL_EXPORTER_OTLP_ENDPOINT,
-        )
-
     app.mount(
         path="/api/static",
         app=StaticFiles(directory="static"),
         name="static",
     )
 
-    if isinstance(active_disk, LocalDisk):
-        active_disk.ensure()
-        app.mount(
-            path="/api/files",
-            app=StaticFiles(directory=active_disk.root),
-            name="files",
-        )
+    create_storage(settings).mount(app)
 
     api_router = APIRouter(prefix="/api")
-    api_router.include_router(router=auth_router)
+    api_router.include_router(
+        router=create_auth_router(build_oauth_client(settings), settings)
+    )
     api_router.include_router(router=health_router)
     api_router.include_router(router=api_keys_router)
     app.include_router(api_router)
+
+    app.frontend("/", directory=settings.FRONTEND_DIST, check_dir=False)
 
     return app
 
