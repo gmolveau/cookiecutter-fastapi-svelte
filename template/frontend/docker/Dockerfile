@@ -6,11 +6,8 @@ FROM base AS dev_base
 
 COPY --from=ghcr.io/casey/just:latest@sha256:60c0e2abbf221ee0a8ea9a5057160a30a4a7f1c1603bd3bf35c8aea01401d357 /just /usr/local/bin/
 
-RUN npm install -g pnpm@12.9.1
-
-# The frontend package pins pnpm via devEngines; self-management breaks under
-# the native pnpm 12 binaries, so pin the image tool and disable the switcher.
-ENV npm_config_manage_package_manager_versions=false
+COPY --from=ghcr.io/pnpm/pnpm:12-alpine /opt/pnpm /opt/pnpm
+RUN for bin in pnpm pn pnpx pnx; do ln -s "/opt/pnpm/$bin" "/usr/local/bin/$bin"; done
 
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
