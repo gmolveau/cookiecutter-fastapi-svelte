@@ -40,7 +40,7 @@ checks: lint
 build-docker-dev:
     docker build --pull \
         --target dev \
-        -t [[ project_name ]]/frontend:dev-test \
+        -t [[ project_slug ]]/frontend:dev-test \
         -f docker/Dockerfile .
 
 clean:
