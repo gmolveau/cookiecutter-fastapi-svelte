@@ -26,3 +26,4 @@ test-results
 
 # Paraglide generated files
 src/lib/paraglide/
+.vitest/

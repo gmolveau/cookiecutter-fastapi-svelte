@@ -94,20 +94,20 @@ Both the visible preview `<img>` and the `new Image()` loaded inside `$effect` c
 
 ### API client — `templates.ts`
 
-The backend base URL is read from the `PUBLIC_API_URL` environment variable (SvelteKit's convention for client-visible env vars), defaulting to `http://localhost:8000`.
+The backend base URL is read from the `PUBLIC_API_URL` environment variable (SvelteKit's convention for client-visible env vars), defaulting to `/api` (same origin as the SPA).
 
 Image URLs returned by the API are relative paths (`/static/templates/<filename>`). The client prepends the base URL so components receive fully-qualified URLs, which is what `crossOrigin` requests and `URL.createObjectURL` alternatives require.
 
 ## Environment variables
 
-| Variable         | Default                 | Description      |
-| ---------------- | ----------------------- | ---------------- |
-| `PUBLIC_API_URL` | `http://localhost:8000` | Backend base URL |
+| Variable         | Default | Description      |
+| ---------------- | ------- | ---------------- |
+| `PUBLIC_API_URL` | `/api`  | Backend base URL |
 
 Set it in a `.env` file at the root of the `frontend/` directory:
 
 ```bash
-PUBLIC_API_URL=http://localhost:8000
+PUBLIC_API_URL=http://localhost:8000/api
 ```
 
 ## Development
